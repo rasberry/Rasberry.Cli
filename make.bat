@@ -32,19 +32,18 @@ call dotnet pack -c Release
 ::put packages in existing .nuget folder
 for %%n in ("%~dp0src\bin\Release\*.nupkg") do (
 	echo "Installing %%n"
-	call nuget add "%%n" -source "%NUGETROOT:"=%\nuget"
+	call dotnet nuget push "%%n" -s "%NUGETROOT:"=%\nuget"
 )
 ::put symbols under sibling 'symbols' folder
 for %%n in ("%~dp0src\bin\Release\*.snupkg") do (
 	echo "Installing %%n"
-	call nuget add "%%n" -source "%NUGETROOT:"=%\symbols"
+	call dotnet nuget push "%%n" -s "%NUGETROOT:"=%\symbols"
 )
 goto :EOF
 
 :depack
 if "%~1"=="" echo "missing package version" && goto :EOF
 
-
-call nuget delete "Rasberry.Cli" "%~1" -NonInteractive -Source "%NUGETROOT:"=%\nuget"
-call nuget delete "Rasberry.Cli" "%~1" -NonInteractive -Source "%NUGETROOT:"=%\symbols"
+call dotnet nuget delete "Rasberry.Cli" "%~1" --non-interactive -s "%NUGETROOT:"=%\nuget"
+call dotnet nuget delete "Rasberry.Cli" "%~1" --non-interactive -s "%NUGETROOT:"=%\symbols"
 goto :EOF
