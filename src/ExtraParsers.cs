@@ -16,9 +16,7 @@ public static class ExtraParsers
 	///<exception cref="ArgumentOutOfRangeException"></exception>
 	public static double ParseNumberPercent(string num, IFormatProvider provider = null)
 	{
-		if(num == null) {
-			throw new ArgumentNullException(nameof(num));
-		}
+		ArgumentNullException.ThrowIfNull(num);
 
 		bool isPercent = false;
 		if(num.EndsWith('%')) {
@@ -26,9 +24,7 @@ public static class ExtraParsers
 			num = num.Remove(num.Length - 1);
 		}
 
-		if(provider == null) {
-			provider = CultureInfo.InvariantCulture.NumberFormat;
-		}
+		provider ??= CultureInfo.InvariantCulture.NumberFormat;
 
 		double d = double.Parse(num, NumberStyles.Any, provider);
 		if(!double.IsFinite(d)) {
@@ -72,9 +68,7 @@ public static class ExtraParsers
 	///<returns>the output list of values</returns>
 	public static IReadOnlyList<T> ParseSequence<T>(string arg, char[] delimiters, ParseParams.Parser<T> parser = null)
 	{
-		if(string.IsNullOrWhiteSpace(arg)) {
-			throw new ArgumentException(nameof(arg));
-		}
+		ArgumentException.ThrowIfNullOrWhiteSpace(arg);
 
 		if(parser == null) {
 			var dp = new DefaultParser();
