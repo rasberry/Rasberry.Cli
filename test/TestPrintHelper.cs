@@ -16,6 +16,30 @@ public class TestPrintHelper
 	}
 
 	[TestMethod]
+	// this is suprisingly hard to get right..
+	public void TestCountNL()
+	{
+		Assert.AreEqual(0,CountNL(new StringBuilder("none")));
+		Assert.AreEqual(1,CountNL(new StringBuilder("none\n")));
+		Assert.AreEqual(1,CountNL(new StringBuilder("none\r\n")));
+		Assert.AreEqual(1,CountNL(new StringBuilder("\rnone")));
+		Assert.AreEqual(1,CountNL(new StringBuilder("\r\nnone")));
+		Assert.AreEqual(1,CountNL(new StringBuilder("\nnone")));
+		Assert.AreEqual(2,CountNL(new StringBuilder("\nnone\n")));
+		Assert.AreEqual(2,CountNL(new StringBuilder("\nnone\r\n")));
+		Assert.AreEqual(2,CountNL(new StringBuilder("\nnone\n\r")));
+		Assert.AreEqual(2,CountNL(new StringBuilder("\rnone\n\r")));
+		Assert.AreEqual(2,CountNL(new StringBuilder("\r\nnone\n\rmore")));
+		Assert.AreEqual(2,CountNL(new StringBuilder("\n\rnone\n\rmore")));
+		Assert.AreEqual(2,CountNL(new StringBuilder("none\n\r\r\n")));
+		Assert.AreEqual(2,CountNL(new StringBuilder("none\n\r\n\r")));
+		Assert.AreEqual(3,CountNL(new StringBuilder("\nnone\n\r\n\rmore")));
+		Assert.AreEqual(3,CountNL(new StringBuilder("\nnone\n\n")));
+		Assert.AreEqual(3,CountNL(new StringBuilder("\nnone\n\r\r")));
+		Assert.AreEqual(3,CountNL(new StringBuilder("\nnone\n\r\n")));
+	}
+
+	[TestMethod]
 	public void TestNDZero()
 	{
 		var sb = new StringBuilder();
@@ -183,20 +207,34 @@ public class TestPrintHelper
 		return sb;
 	}
 
+	// static int CountNL1(StringBuilder sb)
+	// {
+	// 	if (sb == null || sb.Length == 0) { return 0; }
+	// 	int count = 0;
+	// 	for(int c = 0; c < sb.Length; c++) {
+	// 		char c1 = sb[c];
+	// 		if(c1 == '\n' || c1 == '\r') {
+	// 			count++;
+
+	// 			//check if there's a new line char immediately following it
+	// 			if (c + 1 >= sb.Length) { continue; } //unless we're at the end
+	// 			var c2 = sb[c+1];
+	// 			if(c1 != c2 && (c2 == '\n' || c2 == '\r')) {
+	// 				c++; //eat the extra
+	// 			}
+	// 		}
+	// 	}
+	// 	return count;
+	// }
+
 	static int CountNL(StringBuilder sb)
 	{
-		int count = 0;
-		for(int c = 0; c < sb.Length; c++) {
-			char cc = sb[c];
-			if(cc == '\n' || cc == '\r') {
-				count++;
-				//check if there's a new line char immediately following it
-				cc = sb[++c];
-				if(cc == '\n' || cc == '\r') {
-					c++; //eat the extra
-				}
-			}
-		}
-		return count;
+		if (sb == null || sb.Length == 0) { return 0; }
+
+		string content = sb.ToString();
+		//check for consecutive different new line chars, and then single ones
+		string pattern = @"(\r\n|\n\r|\r|\n)";
+
+		return System.Text.RegularExpressions.Regex.Matches(content, pattern).Count;
 	}
 }
