@@ -97,6 +97,31 @@ public static class PrintHelper
 		return self;
 	}
 
+	/// <summary>Prints an collection with optional descriptions</summary>
+	/// <param name="sb">The destination StringBuilder</param>
+	/// <param name="collection">The collection of items</param>
+	/// <param name="level">The indention level for the parameter name (default 0)</param>
+	/// <param name="descriptionMap">A map of descriptions for each enum value</param>
+	/// <param name="nameMap">A map of replacement names for each enum value</param>
+	/// <returns>returns the StringBuilder for chaining</returns>
+	public static StringBuilder PrintCollection(this StringBuilder sb, IEnumerable<string> collection, int level = 0,
+		Func<string, string> descriptionMap = null, Func<string, string> nameMap = null)
+	{
+		var list = collection.ToList();
+		int numLen = 1 + (int)Math.Floor(Math.Log10(list.Count));
+		int num = 0;
+
+		foreach(string c in list) {
+			num++;
+			int padLength = c.Length < numLen ? numLen - c.Length : 0;
+			string pad = new(' ', padLength);
+			string eName = nameMap == null ? c : nameMap(c);
+			string eDesc = descriptionMap == null ? "" : descriptionMap(c);
+			sb.ND(level, $"{pad}{num}. {eName}", eDesc);
+		}
+		return sb;
+	}
+
 
 	/// <summary>Enumerates an enum</summary>
 	/// <typeparam name="T">Type of the enum</typeparam>
@@ -128,7 +153,7 @@ public static class PrintHelper
 	/// <param name="descriptionMap">A map of descriptions for each enum value</param>
 	/// <param name="nameMap">A map of replacement names for each enum value</param>
 	/// <param name="excludeZero">Exclude the zero value entry</param>
-	/// <returns>returns the StringBuilder for chaining (default false)</returns>
+	/// <returns>returns the StringBuilder for chaining</returns>
 	public static StringBuilder PrintEnum<T>(this StringBuilder sb, int level = 0, Func<T, string> descriptionMap = null,
 		Func<T, string> nameMap = null, bool excludeZero = false) where T : struct
 	{

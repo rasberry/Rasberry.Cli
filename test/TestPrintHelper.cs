@@ -16,6 +16,23 @@ public class TestPrintHelper
 	}
 
 	[TestMethod]
+	public void TestCountNL()
+	{
+		var sb = new StringBuilder();
+		Assert.AreEqual(4, CountNL(new StringBuilder("\n\n\n\n")));
+		Assert.AreEqual(4, CountNL(new StringBuilder("\r\r\r\r")));
+		Assert.AreEqual(2, CountNL(new StringBuilder("\r\n\r\n")));
+		Assert.AreEqual(2, CountNL(new StringBuilder("\n\r\n\r")));
+		Assert.AreEqual(3, CountNL(new StringBuilder("\n\r\n\n")));
+		Assert.AreEqual(3, CountNL(new StringBuilder("\r\n\n\n")));
+		Assert.AreEqual(3, CountNL(new StringBuilder("\n\n\r\n")));
+		Assert.AreEqual(3, CountNL(new StringBuilder("\n\n\n\r")));
+		Assert.AreEqual(4, CountNL(new StringBuilder("a\nb\nc\nd\r")));
+		Assert.AreEqual(4, CountNL(new StringBuilder("\nb\nc\nd\re")));
+		Assert.AreEqual(4, CountNL(new StringBuilder("a\nb\nc\nd\re")));
+	}
+
+	[TestMethod]
 	public void TestNDZero()
 	{
 		var sb = new StringBuilder();
@@ -174,6 +191,7 @@ public class TestPrintHelper
 		Assert.AreEqual(" 2. Milk 3. Fish 4. Bread 5. NumNums 6. Dumplings", Fix(sb).ToString());
 	}
 
+	// remove new lines so the test strings are easier to write
 	static StringBuilder Fix(StringBuilder sb)
 	{
 		sb
@@ -186,15 +204,19 @@ public class TestPrintHelper
 	static int CountNL(StringBuilder sb)
 	{
 		int count = 0;
+		char lastc = '\0';
 		for(int c = 0; c < sb.Length; c++) {
 			char cc = sb[c];
 			if(cc == '\n' || cc == '\r') {
-				count++;
-				//check if there's a new line char immediately following it
-				cc = sb[++c];
-				if(cc == '\n' || cc == '\r') {
-					c++; //eat the extra
-				}
+				//skip the count if the last character was the other NL
+				bool skip = false
+					|| lastc == '\n' && cc == '\r'
+					|| lastc == '\r' && cc == '\n';
+				if(!skip) { count++; }
+				lastc = skip ? '\0' : cc; //don't skip consecutive NLs
+			}
+			else {
+				lastc = cc;
 			}
 		}
 		return count;
