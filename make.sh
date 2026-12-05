@@ -28,7 +28,8 @@ function cover {
 }
 
 function publish {
-	dotnet publish -c Release --framework "net8.0"
+	dotnet msbuild /t:PublishAll /p:Configuration=Release
+	# dotnet publish -c Release --framework "net8.0"
 }
 
 function pack {
