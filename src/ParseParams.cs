@@ -164,7 +164,7 @@ public sealed class ParseParams
 			}
 		}
 		string name = @switch[0];
-		return new ParseResult<T>(Result.Missing, name, default);
+		return new ParseResult<T>(Result.Missing, name, def);
 	}
 
 	///<summary>

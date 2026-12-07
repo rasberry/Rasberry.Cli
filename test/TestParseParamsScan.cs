@@ -218,7 +218,21 @@ public class TestParseParamsScan
 		Assert.IsTrue(r.IsBad());
 		Assert.IsTrue(r.IsMissing());
 		Assert.AreEqual("-z", r.Name);
-		Assert.AreEqual(2.0, r.Value);
+		Assert.AreEqual(2, r.Value);
+		Assert.IsNull(r.Error);
+	}
+
+	[TestMethod]
+	public void TestScanMultiDefault()
+	{
+		string[] args = new[] { "-w", "1" };
+		var p = new ParseParams(args);
+
+		var r = p.Scan<int>(new string[] { "-z", "--zed" }, 2);
+		Assert.IsTrue(r.IsBad());
+		Assert.IsTrue(r.IsMissing());
+		Assert.AreEqual("-z", r.Name);
+		Assert.AreEqual(2, r.Value);
 		Assert.IsNull(r.Error);
 	}
 
